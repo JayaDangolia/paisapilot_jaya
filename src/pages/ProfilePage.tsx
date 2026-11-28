@@ -12,6 +12,7 @@ import {
   Download,
   FileText,
   History,
+  Home,
   LayoutGrid,
   RotateCcw,
   Settings,
@@ -34,6 +35,7 @@ export const ProfilePage: React.FC = () => {
     updateProfile,
     setShowOnboarding,
     setGuidedDemoOpen,
+    setDesktopDisplayMode,
     resetDemoData,
     realisedSavingsThisMonth,
     unreadNotificationCount,
@@ -270,6 +272,16 @@ export const ProfilePage: React.FC = () => {
           </span>
         </div>
         <div className="space-y-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setDesktopDisplayMode('showcase');
+              navigate('/');
+            }}
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 rounded-xl bg-white border border-[#103E32] text-[#103E32] text-xs font-semibold hover:bg-[#E6EFE3]/50 transition-colors"
+          >
+            <Home className="w-4 h-4" /> Return to Landing Page
+          </button>
           <button
             type="button"
             onClick={() => setGuidedDemoOpen(true)}

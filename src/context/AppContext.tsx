@@ -262,7 +262,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [state]);
 
   const isActualMobileDevice = windowWidth < 1024;
-  const isDesktopFullView = !isActualMobileDevice && desktopDisplayMode === 'desktop_full';
+  const isDesktopFullView = desktopDisplayMode === 'desktop_full';
   const isMobileViewport = !isDesktopFullView;
 
   const triggerPwaInstall = async (): Promise<'prompted' | 'unavailable'> => {

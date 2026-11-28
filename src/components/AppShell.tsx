@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ArrowLeft,
   ArrowUpRight,
   Bell,
   Bot,
@@ -111,11 +112,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   };
 
   // =========================================================================
-  // DESKTOP: INTERACTIVE SMARTPHONE SHOWCASE / FULL MOBILE VIEW / DESKTOP FULL VIEW
-  // REAL MOBILE (< 1024px): FULL-SCREEN NATIVE MOBILE APP
+  // ROOT URL (/) ALWAYS INITIALLY SHOWS ASSIGNMENT LANDING PAGE ON ALL DEVICES
+  // Desktop (>= 1024px): Two-column landing page + live interactive smartphone
+  // Mobile (< 1024px): Single-column landing page -> Full-screen mobile app
   // =========================================================================
+  const showLandingPage =
+    desktopDisplayMode === 'showcase' && (!isActualMobileDevice || location.pathname === '/');
   const expandedMobile = !isActualMobileDevice && desktopDisplayMode === 'mobile_full';
-  const showPhoneFrame = !isActualMobileDevice && desktopDisplayMode === 'showcase';
+  const showPhoneFrame = showLandingPage && !isActualMobileDevice;
   const isScanScreen = location.pathname.startsWith('/scan');
 
   const appScreen = (
@@ -166,44 +170,60 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       {/* Mobile Top App Bar on Home */}
       {showBottomTabBar && location.pathname === '/' && (
-        <header className="shrink-0 sticky top-0 z-20 flex items-center justify-between gap-2 px-3 min-[360px]:px-4 pt-2 pb-2.5 bg-white border-b border-[#E2E6DF] shadow-[0_1px_4px_rgba(16,62,50,0.04)]">
-          <button
-            onClick={() => navigate('/')}
-            className="text-left min-h-[38px] flex items-center shrink-0"
-          >
-            <Wordmark size="md" />
-          </button>
+        <header className="shrink-0 sticky top-0 z-20 flex items-center justify-between gap-1.5 px-3 min-[360px]:px-4 pt-2 pb-2.5 bg-white border-b border-[#E2E6DF] shadow-[0_1px_4px_rgba(16,62,50,0.04)]">
+          <div className="flex items-center gap-1.5 min-w-0 shrink-0">
+            {isActualMobileDevice && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDesktopDisplayMode('showcase');
+                  navigate('/');
+                }}
+                aria-label="Return to Landing Page"
+                title="Return to Landing Page"
+                className="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 -ml-1 rounded-full bg-[#F8F6F0] border border-[#E2E6DF] text-[#103E32] flex items-center justify-center hover:bg-[#E6EFE3] transition-colors shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <button
+              onClick={() => navigate('/')}
+              className="text-left min-h-[38px] flex items-center shrink-0"
+            >
+              <Wordmark size={isActualMobileDevice ? 'sm' : 'md'} />
+            </button>
+          </div>
           <div className="flex items-center gap-1 min-[360px]:gap-1.5 shrink-0">
             <button
               onClick={() => setGuidedDemoOpen(true)}
-              className="h-8 min-[360px]:h-9 px-2 min-[360px]:px-2.5 rounded-full bg-[#E6EFE3] border border-[#103E32]/20 text-[#103E32] flex items-center justify-center gap-1 text-[11px] font-semibold hover:bg-[#d7e6d3] transition-colors"
+              className="h-7 min-[360px]:h-9 px-1.5 min-[360px]:px-2.5 rounded-full bg-[#E6EFE3] border border-[#103E32]/20 text-[#103E32] flex items-center justify-center gap-1 text-[11px] font-semibold hover:bg-[#d7e6d3] transition-colors"
               aria-label="Open Guided Demo"
               title="Guided Demo"
             >
               <Compass className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden min-[360px]:inline">Demo</span>
+              <span className="hidden min-[375px]:inline">Demo</span>
             </button>
             <button
               onClick={() => setCopilotOpen(true)}
-              className="w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#F8F6F0] border border-[#E2E6DF] text-[#103E32] flex items-center justify-center hover:border-[#103E32]/40 transition-colors"
+              className="w-7 h-7 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#F8F6F0] border border-[#E2E6DF] text-[#103E32] flex items-center justify-center hover:border-[#103E32]/40 transition-colors"
               aria-label="Open Financial Copilot"
               title="Financial Copilot"
             >
-              <Bot className="w-4 h-4" />
+              <Bot className="w-3.5 h-3.5 min-[360px]:w-4 min-[360px]:h-4" />
             </button>
             <button
               onClick={() => navigate('/notifications')}
-              className="relative w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#F8F6F0] border border-[#E2E6DF] text-[#17231D] flex items-center justify-center hover:border-[#103E32]/40 transition-colors"
+              className="relative w-7 h-7 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#F8F6F0] border border-[#E2E6DF] text-[#17231D] flex items-center justify-center hover:border-[#103E32]/40 transition-colors"
               aria-label="Notifications"
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="w-3.5 h-3.5 min-[360px]:w-4 min-[360px]:h-4" />
               {unreadNotificationCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF785E]" />
+                <span className="absolute top-1 right-1 min-[360px]:top-1.5 min-[360px]:right-1.5 w-2 h-2 rounded-full bg-[#FF785E]" />
               )}
             </button>
             <button
               onClick={() => navigate('/profile')}
-              className="w-8 h-8 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#E6EFE3] border border-[#103E32]/20 flex items-center justify-center text-[#103E32] font-bold text-xs"
+              className="w-7 h-7 min-[360px]:w-9 min-[360px]:h-9 rounded-full bg-[#E6EFE3] border border-[#103E32]/20 flex items-center justify-center text-[#103E32] font-bold text-[11px] min-[360px]:text-xs"
               aria-label="Profile"
             >
               {initials}
@@ -326,9 +346,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     </div>
   );
 
-  if (showPhoneFrame) {
+  if (showLandingPage) {
     return (
-      <div className="relative min-h-[100dvh] bg-[#F5F1E7] flex items-center justify-center px-6 xl:px-10 py-3 overflow-hidden">
+      <div className="relative min-h-[100dvh] lg:h-[100dvh] bg-[#F5F1E7] flex items-center justify-center px-4 sm:px-6 xl:px-10 py-5 lg:py-3 lg:overflow-hidden">
         {/* Soft Decorative Sage Curves matching Reference */}
         <svg
           aria-hidden="true"
@@ -350,9 +370,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           />
         </svg>
 
-        <div className="relative z-10 w-full max-w-[1140px] mx-auto flex items-center justify-center gap-10 xl:gap-14">
-          {/* Desktop Final Submission Presentation Left Column */}
-          <aside className="hidden lg:flex flex-col w-full max-w-[490px] space-y-3 xl:space-y-3.5">
+        <div className="relative z-10 w-full max-w-[1140px] mx-auto flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-10 xl:gap-14">
+          {/* Submission Assignment Landing Content (Single-column on mobile; Left column on desktop) */}
+          <section className="flex flex-col w-full max-w-[490px] space-y-3.5 lg:space-y-3 xl:space-y-3.5">
             {/* Brand Lockup */}
             <div>
               <Wordmark size="lg" />
@@ -366,7 +386,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
 
             {/* Highlight Copy with Emerald Accent Line */}
-            <div className="border-l-[3px] border-[#006B45] pl-3.5 space-y-1 text-[12.5px] xl:text-[13.5px] leading-snug text-[#17231D]">
+            <div className="border-l-[3px] border-[#006B45] pl-3.5 space-y-1 text-[13px] xl:text-[13.5px] leading-snug text-[#17231D]">
               <p className="font-bold text-[#17231D]">
                 Know what you can afford, where to buy, and how to pay smarter.
               </p>
@@ -403,7 +423,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             <div className="space-y-2 pt-0.5">
               <button
                 type="button"
-                onClick={() => setDesktopDisplayMode('mobile_full')}
+                onClick={() => {
+                  setDesktopDisplayMode('mobile_full');
+                  navigate('/');
+                }}
                 className="w-full px-4 py-2.5 xl:py-3 rounded-2xl bg-[#103E32] hover:bg-[#082D23] text-white transition-colors shadow-sm flex items-center justify-between gap-3 text-left"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -456,15 +479,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
 
             {/* Secondary Controls Grouped at Bottom */}
-            <div className="pt-2.5 border-t border-[#E2E6DF] grid grid-cols-12 gap-3">
-              <div className="col-span-5 space-y-1.5">
+            <div className="pt-2.5 border-t border-[#E2E6DF] grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div className="sm:col-span-5 space-y-1.5">
                 <div className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#68746D]">
                   CHOOSE YOUR EXPERIENCE
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setDesktopDisplayMode('mobile_full')}
+                    onClick={() => {
+                      setDesktopDisplayMode('mobile_full');
+                      navigate('/');
+                    }}
                     className="h-7 px-2 rounded-lg bg-white border border-[#E2E6DF] text-[#17231D] text-[10.5px] font-medium hover:border-[#103E32]/40 transition-colors inline-flex items-center gap-1"
                   >
                     <Maximize2 className="w-3 h-3 text-[#006B45]" />
@@ -472,7 +498,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   </button>
                   <button
                     type="button"
-                    onClick={() => setDesktopDisplayMode('desktop_full')}
+                    onClick={() => {
+                      setDesktopDisplayMode('desktop_full');
+                      navigate('/');
+                    }}
                     className="h-7 px-2 rounded-lg bg-white border border-[#E2E6DF] text-[#17231D] text-[10.5px] font-medium hover:border-[#103E32]/40 transition-colors inline-flex items-center gap-1"
                   >
                     <Monitor className="w-3 h-3 text-[#006B45]" />
@@ -481,7 +510,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 </div>
               </div>
 
-              <div className="col-span-7 border-l border-[#E2E6DF] pl-3 space-y-1.5">
+              <div className="sm:col-span-7 sm:border-l sm:border-[#E2E6DF] sm:pl-3 space-y-1.5">
                 <div className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#68746D]">
                   DEMO CONTROLS
                 </div>
@@ -512,7 +541,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   </button>
                   <button
                     type="button"
-                    onClick={() => navigate('/case-study')}
+                    onClick={() => {
+                      if (isActualMobileDevice) {
+                        setDesktopDisplayMode('mobile_full');
+                      }
+                      navigate('/case-study');
+                    }}
                     className="h-7 px-2 rounded-lg bg-white border border-[#E2E6DF] text-[#17231D] text-[10.5px] font-medium hover:border-[#103E32]/40 transition-colors inline-flex items-center gap-1"
                   >
                     <FileText className="w-3 h-3 text-[#006B45]" />
@@ -529,33 +563,35 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 Open access · No login required · Merchant prices, offers, orders and payments use simulated data.
               </span>
             </div>
-          </aside>
+          </section>
 
-          {/* Realistic iPhone Pro Smartphone Frame (~393 x 852 logical viewport) */}
-          <div className="relative shrink-0 flex items-center justify-center">
-            <span
-              aria-hidden="true"
-              className="absolute -left-[3px] top-[120px] w-[3px] h-7 rounded-l-sm bg-[#8D9297]"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -left-[3px] top-[168px] w-[3px] h-12 rounded-l-sm bg-[#8D9297]"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -left-[3px] top-[226px] w-[3px] h-12 rounded-l-sm bg-[#8D9297]"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -right-[3px] top-[185px] w-[3px] h-16 rounded-r-sm bg-[#8D9297]"
-            />
+          {/* Realistic iPhone Pro Smartphone Frame on Desktop (>= 1024px ONLY) */}
+          {showPhoneFrame && (
+            <div className="hidden lg:flex relative shrink-0 items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="absolute -left-[3px] top-[120px] w-[3px] h-7 rounded-l-sm bg-[#8D9297]"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -left-[3px] top-[168px] w-[3px] h-12 rounded-l-sm bg-[#8D9297]"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -left-[3px] top-[226px] w-[3px] h-12 rounded-l-sm bg-[#8D9297]"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -right-[3px] top-[185px] w-[3px] h-16 rounded-r-sm bg-[#8D9297]"
+              />
 
-            <div className="w-[413px] h-[min(856px,calc(100dvh-28px))] rounded-[52px] p-[3px] bg-gradient-to-b from-[#C7CACF] via-[#8E939A] to-[#B0B4BA] shadow-[0_32px_72px_-18px_rgba(8,45,35,0.34)]">
-              <div className="w-full h-full rounded-[49px] bg-[#111214] p-[7px] flex flex-col">
-                {appScreen}
+              <div className="w-[413px] h-[min(856px,calc(100dvh-28px))] rounded-[52px] p-[3px] bg-gradient-to-b from-[#C7CACF] via-[#8E939A] to-[#B0B4BA] shadow-[0_32px_72px_-18px_rgba(8,45,35,0.34)]">
+                <div className="w-full h-full rounded-[49px] bg-[#111214] p-[7px] flex flex-col">
+                  {appScreen}
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
 
         <CopilotDrawer open={copilotOpen} onClose={() => setCopilotOpen(false)} />
@@ -571,11 +607,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <div className="min-h-[100dvh] bg-[#F3EFE6] flex justify-center relative">
         <button
           type="button"
-          onClick={() => setDesktopDisplayMode('showcase')}
+          onClick={() => {
+            setDesktopDisplayMode('showcase');
+            navigate('/');
+          }}
           className="fixed top-4 right-4 z-50 h-9 px-3.5 rounded-full bg-white border border-[#E2E6DF] text-[#103E32] text-xs font-semibold shadow-sm hover:border-[#103E32]/40 transition-colors inline-flex items-center gap-1.5"
         >
           <Minimize2 className="w-3.5 h-3.5 text-[#006B45]" />
-          <span>Back to Showcase</span>
+          <span>Return to Landing Page</span>
         </button>
         <div className="w-full max-w-[430px] h-[100dvh] bg-[#F8F6F0] border-x border-[#E2E6DF] shadow-xl overflow-hidden flex flex-col">
           {appScreen}
@@ -592,7 +631,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     return (
       <div className="min-h-[100dvh] bg-[#F8F6F0] text-[#17231D] flex flex-col">
         <header className="sticky top-0 z-30 bg-white border-b border-[#E2E6DF] shadow-[0_1px_4px_rgba(16,62,50,0.04)]">
-          <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={() => navigate('/')}
@@ -601,7 +640,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <Wordmark size="md" />
             </button>
 
-            <nav aria-label="Desktop navigation" className="flex items-center gap-1">
+            <nav aria-label="Desktop navigation" className="flex items-center gap-1 shrink-0">
               {DESKTOP_NAV.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -675,11 +714,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </button>
               <button
                 type="button"
-                onClick={() => setDesktopDisplayMode('showcase')}
+                onClick={() => {
+                  setDesktopDisplayMode('showcase');
+                  navigate('/');
+                }}
                 className="h-9 px-3 rounded-full bg-white border border-[#E2E6DF] text-[#103E32] text-xs font-semibold hover:border-[#103E32]/40 transition-colors inline-flex items-center gap-1.5"
               >
                 <Minimize2 className="w-3.5 h-3.5 text-[#006B45]" />
-                <span>Showcase</span>
+                <span>Landing Page</span>
               </button>
             </div>
           </div>

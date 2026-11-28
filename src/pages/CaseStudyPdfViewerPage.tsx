@@ -12,8 +12,11 @@ import {
   ZoomOut,
 } from 'lucide-react';
 
+import { useApp } from '../context/AppContext';
+
 export const CaseStudyPdfViewerPage: React.FC = () => {
   const navigate = useNavigate();
+  const { setDesktopDisplayMode } = useApp();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [zoom, setZoom] = useState<number>(100);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
@@ -48,11 +51,14 @@ export const CaseStudyPdfViewerPage: React.FC = () => {
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => {
+              setDesktopDisplayMode('showcase');
+              navigate('/');
+            }}
             className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0"
           >
             <ArrowLeft className="w-4 h-4 text-[#91EFBC]" />
-            <span>Back to Landing Page</span>
+            <span>Return to Landing Page</span>
           </button>
           <div className="hidden md:block min-w-0">
             <h1 className="text-sm font-bold text-white truncate">

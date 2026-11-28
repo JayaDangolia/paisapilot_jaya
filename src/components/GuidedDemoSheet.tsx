@@ -20,12 +20,21 @@ interface GuidedDemoSheetProps {
 
 export const GuidedDemoSheet: React.FC<GuidedDemoSheetProps> = ({ open, onClose }) => {
   const navigate = useNavigate();
-  const { resetDemoData } = useApp();
+  const { resetDemoData, setDesktopDisplayMode, desktopDisplayMode, isActualMobileDevice } = useApp();
   const [resetDone, setResetDone] = useState(false);
 
   const goTo = (path: string) => {
     onClose();
+    if (isActualMobileDevice && desktopDisplayMode === 'showcase') {
+      setDesktopDisplayMode('mobile_full');
+    }
     navigate(path);
+  };
+
+  const handleReturnToLanding = () => {
+    onClose();
+    setDesktopDisplayMode('showcase');
+    navigate('/');
   };
 
   const handleReset = () => {
@@ -136,14 +145,24 @@ export const GuidedDemoSheet: React.FC<GuidedDemoSheetProps> = ({ open, onClose 
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => goTo('/case-study')}
-          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-[#E2E6DF] text-[#103E32] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:border-[#103E32]/40 transition-colors"
-        >
-          <FileText className="w-3.5 h-3.5 text-[#006B45]" />
-          Detailed Product Case Study
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => goTo('/case-study')}
+            className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2E6DF] text-[#103E32] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:border-[#103E32]/40 transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 text-[#006B45]" />
+            <span className="truncate">Detailed Case Study</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleReturnToLanding}
+            className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-white border border-[#E2E6DF] text-[#103E32] text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:border-[#103E32]/40 transition-colors"
+          >
+            <ArrowRight className="w-3.5 h-3.5 rotate-180 text-[#006B45]" />
+            <span className="truncate">Landing Page</span>
+          </button>
+        </div>
       </div>
     </BottomSheet>
   );
