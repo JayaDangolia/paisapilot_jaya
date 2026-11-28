@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "PaisaPilot — Make every rupee work",
+  "short_name": "PaisaPilot",
+  "description": "Budget-aware purchase optimisation platform that helps Indian consumers reduce everyday expenses and convert realised savings into long-term wealth.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#103E32",
+  "theme_color": "#103E32",
+  "orientation": "portrait-primary",
+  "categories": ["finance", "shopping", "productivity"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
